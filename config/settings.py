@@ -3,11 +3,7 @@ from decouple import config
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-SECRET_KEY = config(
-    'SECRET_KEY',
-    default='django-insecure-troque-esta-chave-em-producao-!@#$%^&*()'
-)
-
+SECRET_KEY = config('SECRET_KEY')
 DEBUG = config('DEBUG', default=False, cast=bool)
 
 ALLOWED_HOSTS = config(
@@ -65,11 +61,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': config('DB_NAME', default='railway'),
-        'USER': config('DB_USER', default='raiz'),
-        'PASSWORD': config('DB_PASSWORD', default='blCaJCemufICvWCuFYONBKuJObTTQGiC'),
-        'HOST': config('DB_HOST', default='trolley.proxy.rlwy.net'),
-        'PORT': config('DB_PORT', default='35780'),
+        'NAME': config('DB_NAME'),
+        'USER': config('DB_USER'),
+        'PASSWORD': config('DB_PASSWORD'),
+        'HOST': config('DB_HOST'),
+        'PORT': config('DB_PORT'),
         'OPTIONS': {
             'charset': 'utf8mb4',
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",

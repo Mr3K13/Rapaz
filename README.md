@@ -175,14 +175,14 @@ Isso significa que:
 No Railway, o serviço do backend precisa ter as seguintes variáveis:
 
 ```env
-SECRET_KEY=sua_chave_secreta
+SECRET_KEY=<configurar>
 DEBUG=False
 ALLOWED_HOSTS=*
-DB_NAME=railway
-DB_USER=root
-DB_PASSWORD=sua_senha_do_mysql
-DB_HOST=mysql.railway.internal
-DB_PORT=3306
+DB_NAME=<configurar>
+DB_USER=<configurar>
+DB_PASSWORD=<configurar>
+DB_HOST=<configurar>
+DB_PORT=<configurar>
 ```
 
 ### Observação sobre o host do banco
@@ -241,14 +241,14 @@ pip install -r requirements.txt
 Crie um arquivo `.env` na raiz do projeto:
 
 ```env
-SECRET_KEY=sua_chave_local
+SECRET_KEY=<configurar>
 DEBUG=True
 ALLOWED_HOSTS=*
-DB_NAME=railway
-DB_USER=root
-DB_PASSWORD=sua_senha_do_mysql
-DB_HOST=host_publico_do_mysql
-DB_PORT=porta_publica_do_mysql
+DB_NAME=<configurar>
+DB_USER=<configurar>
+DB_PASSWORD=<configurar>
+DB_HOST=<configurar>
+DB_PORT=<configurar>
 ```
 
 Teste se a configuração do Django está correta:
@@ -414,21 +414,7 @@ FROM Usuario
 LIMIT 10;
 ```
 
-Para criar um usuário de teste:
-
-```sql
-INSERT INTO Usuario (nome, email, senha, tipo)
-VALUES ('Usuario Teste', 'teste@teste.com', '123456', 'comum');
-```
-
-Para remover o usuário de teste:
-
-```sql
-DELETE FROM Usuario
-WHERE email = 'teste@teste.com';
-```
-
----
+Crie usuários de teste via POST em /api/auth/register/ com nome, email e senha.
 
 ## Diferença em relação à autenticação padrão do Django
 
@@ -458,20 +444,10 @@ e não:
 
 ## Segurança
 
-Atualmente, a autenticação compara a senha conforme ela está salva na tabela `Usuario`.
-
-Em um sistema real de produção, o ideal é armazenar senhas com hash, usando recursos como:
-
-```python
-make_password()
-check_password()
-```
-
-do próprio Django.
-
-Isso evita que senhas sejam armazenadas em texto puro no banco de dados.
-
----
+Antes de atualizar, faça backup, suspenda escritas e amplie Usuario.senha para VARCHAR(128) NOT NULL no MySQL externo. O modelo não gerencia a tabela.
+Redefina as senhas legadas por um canal verificado antes de reabrir o serviço. O login aceita somente hashes Django.
+Configure SECRET_KEY e as cinco variáveis DB_* no ambiente. Use segredos novos e exclusivos.
+O cadastro passa por make_password e o login usa check_password.
 
 ## Status atual
 
@@ -492,10 +468,8 @@ Isso evita que senhas sejam armazenadas em texto puro no banco de dados.
 
 Possíveis melhorias futuras:
 
-- Implementar cadastro de usuário;
 - Implementar logout;
 - Implementar atualização de perfil;
-- Adicionar hash de senha;
 - Criar validação de token mais robusta;
 - Separar permissões por tipo de usuário, como `comum` e `moderador`;
 - Criar documentação Swagger/OpenAPI;

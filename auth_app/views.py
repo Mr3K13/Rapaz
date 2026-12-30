@@ -1,4 +1,6 @@
 import logging
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import IntegrityError
 from django.core import signing
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -34,16 +36,19 @@ class RegisterView(APIView):
             usuario = Usuario.objects.create(
                 nome=serializer.validated_data["nome"],
                 email=serializer.validated_data["email"],
-                senha=serializer.validated_data["senha"],
+                senha=make_password(serializer.validated_data["senha"]),
                 tipo=serializer.validated_data["tipo"],
             )
-        except Exception as erro:
+        except IntegrityError:
+            if Usuario.objects.filter(email=serializer.validated_data["email"]).exists():
+                return Response({"erros": {"email": ["Este e-mail já está cadastrado."]}}, status=400)
+            raise
+        except Exception:
             logger.exception("Erro ao cadastrar usuário")
 
             return Response(
                 {
                     "erro": "Erro interno ao cadastrar usuário.",
-                    "detalhe": str(erro),
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
@@ -84,7 +89,7 @@ class LoginView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        if usuario.senha != senha:
+        if not check_password(senha, usuario.senha):
             return Response(
                 {"erro": "Email ou senha inválidos."},
                 status=status.HTTP_401_UNAUTHORIZED
