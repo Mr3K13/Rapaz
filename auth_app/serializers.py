@@ -11,6 +11,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(
+        max_length=100,
         error_messages={"required": "O e-mail é obrigatório."}
     )
 
@@ -32,6 +33,7 @@ class RegisterSerializer(serializers.Serializer):
     )
 
     email = serializers.EmailField(
+        max_length=100,
         error_messages={"required": "O e-mail é obrigatório."}
     )
 
